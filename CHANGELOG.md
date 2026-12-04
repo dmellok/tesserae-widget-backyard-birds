@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-04
+
+- **Confidence** on the other pages that name each bird: a new option (under More options) prints BirdNET's highest confidence for the bird in the window after its name, as a whole percentage (`Anna's Hummingbird · 92%`), on the field log, latest visitor, gallery, day chart, book plate and dawn chorus. Off by default. (#3)
+- On the cluster, a chosen Confidence line now also shows where the text under each bird is not printed: after the name under a montage tile, and in the key of a numbered page.
+
 ## [0.19.0] - 2026-12-04
 
 - Text under each bird can show **Confidence**: how sure BirdNET was, as a whole percentage (`92% sure`). It is the highest confidence among that bird's detections in the window the widget shows. (#3)
