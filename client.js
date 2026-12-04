@@ -520,6 +520,7 @@ function sheet(d, C) {
     if (l === 'sci') return b.sci ? `<span class="sh-ln sh-sci">${esc(b.sci)}</span>` : '';
     if (l === 'count') return `<span class="sh-ln sh-sm">${b.count} call${b.count === 1 ? '' : 's'} ${esc(per(d))}</span>`;
     if (l === 'last') return b.last ? `<span class="sh-ln sh-sm">last heard ${esc(b.last)}</span>` : '';
+    if (l === 'conf') return b.conf ? `<span class="sh-ln sh-sm">${Math.round(b.conf * 100)}% sure</span>` : '';
     if (l === 'rarity') return b.rarity ? `<span class="sh-ln sh-sm">${esc(b.rarity)}</span>` : '';
     if (l === 'new') return b.new ? '<span class="sh-ln"><span class="sh-new">new</span></span>' : '';
     return '';
@@ -574,6 +575,7 @@ function cluster(d, showSci, tone) {
     if (l === 'name') return `<span class="sh-ln">${esc(b.name)}</span>`;
     if (l === 'sci') return b.sci ? `<span class="sh-ln sh-sci">${esc(b.sci)}</span>` : '';
     if (l === 'count') return `<span class="sh-ln sh-sm">${b.count} call${b.count === 1 ? '' : 's'} ${esc(per(d))}</span>`;
+    if (l === 'conf') return b.conf ? `<span class="sh-ln sh-sm">${Math.round(b.conf * 100)}% sure</span>` : '';
     return '';
   }).join('');
   const boxes = Array.isArray(C.boxes) && C.boxes.length === birds.length ? C.boxes : null;
