@@ -2050,3 +2050,122 @@ def test_saved_cells_keep_working_against_v0_15_1():
     assert set(server.HEROES) == {c["value"] for c in by["hero"]["choices"]}
     assert set(server.RANKINGS) == {c["value"] for c in by["ranking"]["choices"]}
     assert set(server.PICKS) == {c["value"] for c in by["pick"]["choices"]}
+
+
+def _rendered(data) -> str:
+    """client.js's page for a fetch result, through node."""
+    script = (
+        f"import('file://{ROOT}/client.js').then(m => {{ const s = {{innerHTML: ''}};"
+        f" m.default(s, {{data: {json.dumps(data)}, cell: {{size: 'md'}}}});"
+        " console.log(s.innerHTML.split('<style>')[0]); })"
+    )
+    out = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert out.returncode == 0, out.stderr
+    return out.stdout
+
+
+CONF_LAYOUTS = ("list", "latest", "gallery", "chart", "plate", "chorus")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+@pytest.mark.parametrize("layout", CONF_LAYOUTS)
+def test_confidence_follows_each_bird_on_the_other_pages(tmp_path, layout):
+    """The cluster's Confidence, on every other page that names each bird (#3)."""
+    import re
+
+    opts = {**MELBOURNE, "layout": layout, "pictures": "none"}
+    with _at(8):
+        off = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+        on = server.fetch(
+            {**opts, "show_conf": True}, {}, ctx={"data_dir": str(tmp_path)}
+        )
+    assert off["show_conf"] is False and on["show_conf"] is True
+    assert all(0 < s["conf"] <= 1 for s in on["species"])
+    assert 'class="cf"' not in _rendered(off), "off unless asked for"
+    page = _rendered(on)
+    figures = re.findall(r'<span class="cf"> · (\d+)%</span>', page)
+    # every bird listed beside the hero has its own figure, as a whole percentage
+    listed = [
+        s
+        for s in on["species"]
+        if layout in ("gallery", "chart", "chorus") or s["name"] != on["latest"]["name"]
+    ]
+    if layout == "plate":
+        listed = listed[:8]
+    if layout == "list":  # the field log's hero has its figure under its name
+        listed.append(on["latest"])
+    if layout != "chorus":  # the chorus draws the main run of the morning alone
+        assert sorted(figures) == sorted(
+            str(int(s["conf"] * 100 + 0.5)) for s in listed
+        )
+    assert figures and all(1 <= int(f) <= 100 for f in figures)
+    # the manifest offers it on exactly these pages
+    manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+    opt = next(o for o in manifest["cell_options"] if o["name"] == "show_conf")
+    assert opt["default"] is False and opt["show_if"]["layout"] == list(CONF_LAYOUTS)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_cluster_confidence_where_the_lines_are_not_printed(tmp_path):
+    """A montage prints the name alone under a tile, and a numbered page keeps
+    its words in the key: a chosen Confidence follows the name there (#3)."""
+    opts = {
+        **MELBOURNE,
+        "layout": "cluster",
+        "pictures": "none",
+        "cluster_size": 4,
+        "cluster_labels": ["name", "conf"],
+    }
+    ctx = {"data_dir": str(tmp_path), "cell_w": 800, "cell_h": 480}
+    for text, holder in (("under", "figcaption"), ("key", "li")):
+        with _at(8):
+            r = server.fetch({**opts, "cluster_text": text}, {}, ctx=ctx)
+            plain = server.fetch(
+                {**opts, "cluster_text": text, "cluster_labels": ["name"]}, {}, ctx=ctx
+            )
+        assert not r["cluster"]["pic"], "a montage"
+        page = _rendered(r)
+        assert page.count('<span class="cf"> · ') == len(r["cluster"]["birds"]), text
+        assert f"<{holder}" in page
+        assert 'class="cf"' not in _rendered(plain), text
+        # the page-wide option is the other layouts', not the cluster's
+        assert 'class="cf"' not in _rendered({**plain, "show_conf": True})
+
+
+@pytest.mark.parametrize("layout", [*CONF_LAYOUTS, "bleed", "cluster", "atlas"])
+def test_a_bird_without_a_confidence_never_raises(tmp_path, layout):
+    """BirdNET-Go rows, or a result kept by an older version, may carry no
+    confidence (or rubbish): every path still answers, and prints no figure."""
+    real = server._demo
+
+    def bare(options, now):
+        raw = real(options, now)
+        for i, s in enumerate(raw["species"]):
+            if i % 2:
+                s.pop("conf", None)
+            else:
+                s["conf"] = (None, "n/a", float("nan"))[i // 2 % 3]
+        return raw
+
+    opts = {
+        **MELBOURNE,
+        "layout": layout,
+        "pictures": "none",
+        "show_conf": True,
+        "cluster_labels": ["name", "conf"],
+        "cluster_text": "under",
+    }
+    with _at(8), patch.object(server, "_demo", bare):
+        r = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+    assert not r.get("error")
+    birds = [*r["species"], r["latest"], *((r.get("cluster") or {}).get("birds") or [])]
+    assert birds and all(b["conf"] == 0 for b in birds)
+    if shutil.which("node"):
+        page = _rendered(r)
+        assert 'class="cf"' not in page
+        assert "NaN%" not in page and "% sure" not in page

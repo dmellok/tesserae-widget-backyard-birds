@@ -78,6 +78,13 @@ function twoLines(name, maxCqmin, widthCqw, em) {
   return `min(${maxCqmin}cqmin, ${(widthCqw / (best * em)).toFixed(2)}cqw)`;
 }
 
+/* BirdNET's highest confidence for a bird in the window, as a whole
+   percentage: the cluster's Confidence line, and (with the Confidence option
+   on) the figure after each bird on the other pages. A bird without one
+   prints nothing. */
+const pct = (b) => (b && Number(b.conf) > 0 ? `${Math.round(Number(b.conf) * 100)}%` : '');
+const cf = (d, b) => (d.show_conf && pct(b) ? `<span class="cf"> · ${pct(b)}</span>` : '');
+
 const tag = (s) => (s.new ? '<span class="new">new</span>' : s.returning ? `<span class="new back" title="${esc(s.returning)}">back</span>` : '');
 
 /* The bird's call as a line: the sonogram's brightest pitch over time, in
@@ -143,7 +150,7 @@ function chorus(d, showSci, tone, portrait) {
   const items = laned.map(({ b, x, lane }) => `
       <div class="ch-b l${lane}" style="--p:${x.toFixed(2)}%">
         ${pic(b.pic, 'ch-pic', tone)}
-        <div class="ch-x"><div class="ch-t">${esc(b.first)}</div>
+        <div class="ch-x"><div class="ch-t">${esc(b.first)}${cf(d, b)}</div>
         <div class="ch-n">${esc(b.name)}${tag(b)}</div>
         ${showSci && b.sci ? `<div class="ch-s">${esc(b.sci)}</div>` : ''}</div>
       </div>`).join('');
@@ -264,7 +271,8 @@ function foot(d) {
 function hero(d, L, tone, big) {
   const p = L.pic;
   const kick = `${esc(d.hero_kick || 'Just heard')} · ${esc(L.last)}`;
-  const sub = `${d.show_sci !== false && L.sci ? `${esc(L.sci)} · ` : ''}heard the ${ordinalWords(L.count) || `${L.count}`} time ${esc(d.period || 'to-day')}`;
+  /* the field log's hero has its figure here; the latest visitor's is in its tally */
+  const sub = `${d.show_sci !== false && L.sci ? `${esc(L.sci)} · ` : ''}heard the ${ordinalWords(L.count) || `${L.count}`} time ${esc(d.period || 'to-day')}${big ? '' : cf(d, L)}`;
   let picture;
   if (!p || !p.src) picture = `<div class="ev-nopic">${BIRD}</div>`;
   else {
@@ -283,7 +291,7 @@ function list(d, showSci, tone) {
   const others = d.species.filter((s) => s.name !== L.name);
   const rows = others.map((s) => `
     <div class="ev-row">
-      <div class="ev-rn"><div class="ev-rname">${esc(s.name)}${tag(s)}</div><div class="ev-rsub">${showSci && s.sci ? `${esc(s.sci)} · ` : ''}${esc(ago(s.ago_min))}</div></div>
+      <div class="ev-rn"><div class="ev-rname">${esc(s.name)}${cf(d, s)}${tag(s)}</div><div class="ev-rsub">${showSci && s.sci ? `${esc(s.sci)} · ` : ''}${esc(ago(s.ago_min))}</div></div>
       <div class="ev-rct">${s.count}</div>
     </div>`).join('');
   return `
@@ -298,7 +306,7 @@ function list(d, showSci, tone) {
 function latest(d, showSci, tone) {
   const L = d.latest;
   const others = d.species.filter((s) => s.name !== L.name).sort((a, b) => b.count - a.count);
-  const rows = others.map((s) => `<div class="ev-row small"><div class="ev-rn"><div class="ev-rname">${esc(s.name)}${tag(s)}</div></div><div class="ev-rct">${s.count}</div></div>`).join('');
+  const rows = others.map((s) => `<div class="ev-row small"><div class="ev-rn"><div class="ev-rname">${esc(s.name)}${cf(d, s)}${tag(s)}</div></div><div class="ev-rct">${s.count}</div></div>`).join('');
   return `
     <div class="ev ev-latest">
       ${hero(d, L, tone, true)}
@@ -315,7 +323,7 @@ function gallery(d, showSci, tone) {
   const tiles = d.species.slice(0, 12).map((s) => `
     <div class="gc${s.new ? ' isnew' : ''}">
       ${pic(s.pic, 'gc-p', tone)}
-      <div class="gc-n">${esc(s.name)}${tag(s)}</div>
+      <div class="gc-n">${esc(s.name)}${cf(d, s)}${tag(s)}</div>
       ${showSci && s.sci ? `<div class="gc-s">${esc(s.sci)}</div>` : ''}
       <div class="gc-c">${s.count}<span> call${s.count === 1 ? '' : 's'}${s.ago_min == null ? '' : ` · ${esc(ago(s.ago_min))}`}</span></div>
     </div>`).join('');
@@ -342,7 +350,7 @@ function chart(d) {
   };
   return `${head(d)}
     <div class="chart${labels !== 'none' ? ' labelled' : ''}"><div class="crows">
-      ${rows.map((s, i) => { const rowMax = Math.max(...hours.map((h) => s.hourly[h] || 0)); return `<div class="crow"><div class="ci">${i + 1}.</div><div class="cn">${esc(s.name)}${tag(s)}</div>
+      ${rows.map((s, i) => { const rowMax = Math.max(...hours.map((h) => s.hourly[h] || 0)); return `<div class="crow"><div class="ci">${i + 1}.</div><div class="cn">${esc(s.name)}${cf(d, s)}${tag(s)}</div>
         <div class="cells">${hours.map((h) => cell(s.hourly[h] || 0, h, rowMax)).join('')}</div><div class="cc">${s.count}</div></div>`; }).join('')}</div>
       <div class="crow axis"><div class="ci"></div><div class="cn"></div><div class="cells">${hours.map((h) => `<em>${h % 3 === 0 ? String(h).padStart(2, '0') : ''}</em>`).join('')}</div><div class="cc"></div></div>
     </div><div class="ev-foot bare"><span class="ev-tot">${d.species_today} species · ${d.detections_today} calls · calls per hour, darker is busier</span></div>${foot(d)}`;
@@ -387,7 +395,7 @@ function plate(d, showSci, tone) {
         <div class="prule"></div>
         <div class="pline">${nth ? `Heard the ${esc(nth)} time ${esc(per(d))}` : ''}, ${Math.round(L.conf * 100)} per cent. certain.</div>
         <div class="pkick sp">In the garden ${esc(per(d))} · ${d.species_today} species</div>
-        <div class="pcols">${others.map((s) => `<div><span>${esc(s.name)}</span><b>${s.count}</b></div>`).join('')}</div>
+        <div class="pcols">${others.map((s) => `<div><span>${esc(s.name)}${cf(d, s)}</span><b>${s.count}</b></div>`).join('')}</div>
         <div class="pcredit">${esc((L.pic && L.pic.credit) || '')}</div>
       </div>
     </div>`;
@@ -520,7 +528,7 @@ function sheet(d, C) {
     if (l === 'sci') return b.sci ? `<span class="sh-ln sh-sci">${esc(b.sci)}</span>` : '';
     if (l === 'count') return `<span class="sh-ln sh-sm">${b.count} call${b.count === 1 ? '' : 's'} ${esc(per(d))}</span>`;
     if (l === 'last') return b.last ? `<span class="sh-ln sh-sm">last heard ${esc(b.last)}</span>` : '';
-    if (l === 'conf') return b.conf ? `<span class="sh-ln sh-sm">${Math.round(b.conf * 100)}% sure</span>` : '';
+    if (l === 'conf') return pct(b) ? `<span class="sh-ln sh-sm">${pct(b)} sure</span>` : '';
     if (l === 'rarity') return b.rarity ? `<span class="sh-ln sh-sm">${esc(b.rarity)}</span>` : '';
     if (l === 'new') return b.new ? '<span class="sh-ln"><span class="sh-new">new</span></span>' : '';
     return '';
@@ -547,7 +555,9 @@ function sheet(d, C) {
   }
   const page = `<div class="cl-sheet sh-s sh-${keyed ? 'numbered' : mode}" style="--r:${C.ratio};--lf:${(C.label || 0.017) * (d.text_scale || 1)}"><img src="${C.pic.src}" alt="">${labels}${text === 'key' && mode !== 'numbered' ? extra : ''}</div>`;
   if (keyed) {
-    const rows = birds.map((b, i) => `<li><em>${i + 1}.</em><span>${esc(b.name)}</span><b>${b.count}</b></li>`).join('');
+    /* the birds carry numbers here, so a chosen Confidence goes in the key */
+    const sure = (b) => (lines.includes('conf') && pct(b) ? `<span class="cf"> · ${pct(b)}</span>` : '');
+    const rows = birds.map((b, i) => `<li><em>${i + 1}.</em><span>${esc(b.name)}${sure(b)}</span><b>${b.count}</b></li>`).join('');
     return `
     <div class="cl cl-numbered" style="background:${esc(C.pic.paper)}">
       <div class="cl-pic">${page}</div>
@@ -575,7 +585,7 @@ function cluster(d, showSci, tone) {
     if (l === 'name') return `<span class="sh-ln">${esc(b.name)}</span>`;
     if (l === 'sci') return b.sci ? `<span class="sh-ln sh-sci">${esc(b.sci)}</span>` : '';
     if (l === 'count') return `<span class="sh-ln sh-sm">${b.count} call${b.count === 1 ? '' : 's'} ${esc(per(d))}</span>`;
-    if (l === 'conf') return b.conf ? `<span class="sh-ln sh-sm">${Math.round(b.conf * 100)}% sure</span>` : '';
+    if (l === 'conf') return pct(b) ? `<span class="sh-ln sh-sm">${pct(b)} sure</span>` : '';
     return '';
   }).join('');
   const boxes = Array.isArray(C.boxes) && C.boxes.length === birds.length ? C.boxes : null;
@@ -584,13 +594,16 @@ function cluster(d, showSci, tone) {
     const t = labelOf(b);
     return t ? `<span class="sh-l" style="left:${((x + w / 2) * 100).toFixed(2)}%;top:${((y + h) * 100).toFixed(2)}%">${t}</span>` : '';
   }).join('') : '';
-  const caption = (b, i) => (text === 'none' ? '' : `<figcaption>${numbered ? i + 1 : esc(b.name)}</figcaption>`);
+  /* a chosen Confidence follows the name where the lines above are not
+     printed: under a montage tile, or in the key of a numbered montage */
+  const sure = (b) => (lines.includes('conf') && pct(b) ? `<span class="cf"> · ${pct(b)}</span>` : '');
+  const caption = (b, i) => (text === 'none' ? '' : `<figcaption>${numbered ? i + 1 : `${esc(b.name)}${sure(b)}`}</figcaption>`);
   const art = C.pic
     ? `<div class="cl-sheet sh-s" style="--r:${C.aspect === '3:4' ? 0.75 : 4 / 3};--lf:${(C.label || 0.017) * (d.text_scale || 1)}"><img src="${C.pic.src}" alt="">${labels}</div>`
     : `<div class="cl-mont n${Math.min(birds.length, 6)}">${birds.map((b, i) => `
         <figure>${pic(b.pic, 'cl-tile', tone)}${caption(b, i)}</figure>`).join('')}</div>`;
   const rows = birds.map((b, i) => `
-      <li>${numbered ? `<em>${i + 1}.</em>` : ''}<span>${esc(b.name)}${showSci && b.sci ? `<i>${esc(b.sci)}</i>` : ''}</span><b>${b.count}</b></li>`).join('');
+      <li>${numbered ? `<em>${i + 1}.</em>` : ''}<span>${esc(b.name)}${C.pic && labels ? '' : sure(b)}${showSci && b.sci ? `<i>${esc(b.sci)}</i>` : ''}</span><b>${b.count}</b></li>`).join('');
   const waiting = (C.waiting || []).length ? `<div class="cl-f">Still to paint: ${C.waiting.map(esc).join(', ')}</div>` : '';
   const paper = C.pic && C.pic.paper ? ` style="background:${esc(C.pic.paper)}"` : '';
   const key = text === 'key' ? `
@@ -1187,6 +1200,8 @@ export default function render(shadow, ctx) {
 
       /* returning birds wear the same badge as new ones */
       .new.back { background: var(--ink); }
+      /* the Confidence figure after a bird's name */
+      .cf { font-family: var(--bb-serif); font-size: .8em; letter-spacing: 0; font-variant-numeric: tabular-nums; }
       .lv-gray16 .new, .lv-gray4 .new, .lv-mono .new { background: #000; }
 
       /* the song line */

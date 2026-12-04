@@ -4476,6 +4476,16 @@ def fetch(
     return data
 
 
+def _conf(value: Any) -> float:
+    """A bird's confidence as a share from 0 to 1; 0 for a missing or
+    unreadable one, which prints nothing."""
+    try:
+        conf = float(value or 0)
+    except (TypeError, ValueError):
+        return 0.0
+    return round(min(max(conf, 0.0), 1.0), 2) if conf == conf else 0.0
+
+
 def _fetch(
     options: dict[str, Any], settings: dict[str, Any], *, ctx: dict[str, Any]
 ) -> dict[str, Any]:
@@ -4798,9 +4808,11 @@ def _fetch(
             cluster.setdefault("lines", list(cluster_lines))
             # Each bird carries BirdNET's highest confidence for it in the
             # window, whichever way the page was made, for the Confidence line.
-            conf_of = {s.get("sci") or s["name"]: s.get("conf", 0) for s in species}
+            conf_of = {s.get("sci") or s["name"]: s.get("conf") for s in species}
             for b in cluster.get("birds") or []:
-                b["conf"] = conf_of.get(b.get("sci") or b.get("name"), b.get("conf", 0))
+                b["conf"] = _conf(
+                    conf_of.get(b.get("sci") or b.get("name"), b.get("conf"))
+                )
 
     hourly_total = [0] * 24
     for s in species:
@@ -4808,6 +4820,9 @@ def _fetch(
             hourly_total[h] += n
     for s in [*shown, *([latest] if latest else [])]:
         s.pop("thumb", None)
+        # every bird a page names carries a confidence, 0 when BirdNET-Go
+        # (or a result kept from an older fetch) gave none: no figure is printed
+        s["conf"] = _conf(s.get("conf"))
         s["ago_min"] = _ago_min(s.get("last", ""), now, s.get("last_at", ""))
 
     # every page is printed matter now: the engraved faces go with all of
@@ -4852,6 +4867,7 @@ def _fetch(
         "chart_labels": chart_labels,
         "sort": sort,
         "show_sci": options.get("show_sci", True) is not False,
+        "show_conf": options.get("show_conf") is True,
         "species": shown,
         "latest": latest,
         "recent": raw.get("recent", [])[:12],

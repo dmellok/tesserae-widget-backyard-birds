@@ -1,7 +1,7 @@
 {
   "tesserae_compat": "1.x",
   "name": "Backyard Birds",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "kind": "widget",
   "render": {
     "warm_ahead_s": 150
@@ -1046,7 +1046,7 @@
       "default": [
         "name"
       ],
-      "help": "Printed over the page, not into the picture, in this order. On the fal.ai scene the labels sit where each bird was on the collage it was blended from, so keep each bird as painted for them to line up. Confidence is BirdNET's highest for that bird among its detections in the window, as a percentage. Rarity is how often the bird has been heard in your garden over the last 30 days, from the widget's own log. New is BirdNET-Go's new-species flag.",
+      "help": "Printed over the page, not into the picture, in this order. On the fal.ai scene the labels sit where each bird was on the collage it was blended from, so keep each bird as painted for them to line up. Confidence is BirdNET's highest for that bird among its detections in the window, as a percentage. Where the birds are numbered, or the page is a montage, it follows the name instead. Rarity is how often the bird has been heard in your garden over the last 30 days, from the widget's own log. New is BirdNET-Go's new-species flag.",
       "choices": [
         {
           "value": "name",
@@ -1442,6 +1442,24 @@
         "layout": {
           "not": "chart"
         }
+      },
+      "advanced": true
+    },
+    {
+      "name": "show_conf",
+      "type": "boolean",
+      "label": "Confidence",
+      "default": false,
+      "help": "After each bird, BirdNET's highest confidence for it among its detections in the window, as a percentage. The cluster has this as a choice in Text under each bird.",
+      "show_if": {
+        "layout": [
+          "list",
+          "latest",
+          "gallery",
+          "chart",
+          "plate",
+          "chorus"
+        ]
       },
       "advanced": true
     },

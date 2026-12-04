@@ -58,6 +58,8 @@ Only a few options are always shown: the BirdNET-Go address, the layout, the pic
 
 Every layout adapts to portrait cells. At full bleed, a plate is never cropped: it is fitted whole into the space the caption leaves, and the rest of the cell is filled with the plate's own paper colour.
 
+**Confidence** prints how sure BirdNET was of each bird after its name, as a whole percentage (`Anna's Hummingbird · 92%`): the highest confidence among that bird's detections in the window the page shows. It is off by default, and covers the field log, latest visitor, gallery, day chart, book plate and dawn chorus (after the time, there). The cluster has the same figure as a choice in **Text under each bird**; where its birds are numbered against a key, or the page is a montage, the figure follows the name. The atlas is a life list with no window, so it has none, and the full bleed captions keep their own wording (field notebook, museum label and specimen tag already give it).
+
 **Chart labels** puts numbers on the day chart's cells and the field log's activity strip: a count in every cell, or only in each bird's busiest hour.
 
 ## Panels
