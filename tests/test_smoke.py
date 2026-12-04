@@ -1136,6 +1136,22 @@ def test_cluster_text_modes_and_footer_reach_the_client(tmp_path, offline):
     assert r["footer"] == "hide"
     assert r["cluster"]["lines"] == ["name", "count"]
     assert r["cluster"]["label"] >= server.SHEET_LABEL
+    # Confidence is a line of its own, and each bird carries its figure (#3)
+    with _at(8):
+        r = server.fetch(
+            {
+                **MELBOURNE,
+                "layout": "cluster",
+                "pictures": "plate_photo",
+                "cluster_size": 4,
+                "cluster_text": "under",
+                "cluster_labels": ["name", "conf"],
+            },
+            {},
+            ctx={"data_dir": str(tmp_path), "cell_w": 800, "cell_h": 480},
+        )
+    assert r["cluster"]["lines"] == ["name", "conf"]
+    assert r["cluster"]["birds"] and all(0 < b["conf"] <= 1 for b in r["cluster"]["birds"])
     # anything else is the defaults: everything shown, the look's own size
     with _at(8):
         r = server.fetch(

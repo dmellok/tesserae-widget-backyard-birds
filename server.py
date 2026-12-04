@@ -1578,12 +1578,13 @@ FONTS = {
 # How big each bird is drawn: true to size, rarest or busiest biggest, alike.
 SIZINGS = ("true", "rare", "busy", "same")
 # What may be printed under each bird on a cluster page, in this order.
-LABEL_LINES = ("name", "sci", "count", "last", "rarity", "new")
+LABEL_LINES = ("name", "sci", "count", "last", "conf", "rarity", "new")
 # The longest text each line can take, for reserving room when packing.
 _LABEL_ROOM = {
     "sci": None,
     "count": "999 calls to-day",
     "last": "last heard 23:59",
+    "conf": "100% sure",
     "rarity": "heard 30 of 30 days",
     "new": "new",
 }
@@ -4795,6 +4796,11 @@ def _fetch(
         if cluster is not None:
             cluster.setdefault("label", label_size)
             cluster.setdefault("lines", list(cluster_lines))
+            # Each bird carries BirdNET's highest confidence for it in the
+            # window, whichever way the page was made, for the Confidence line.
+            conf_of = {s.get("sci") or s["name"]: s.get("conf", 0) for s in species}
+            for b in cluster.get("birds") or []:
+                b["conf"] = conf_of.get(b.get("sci") or b.get("name"), b.get("conf", 0))
 
     hourly_total = [0] * 24
     for s in species:
