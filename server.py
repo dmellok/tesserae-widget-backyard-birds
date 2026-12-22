@@ -39,6 +39,8 @@ caption fonts, because the render sandbox has no network.
 
 Files in ctx["data_dir"]:
   result_<slug>.json    BirdNET-Go answer (TTL = refresh_min)
+  classes.json          each species' class and phylum from BirdNET-Go's
+                        taxonomy, for the Animals option (kept for good)
   img/                  fetched originals and resized copies
   gen/                  AI paintings, their credits, the daily budget, the
                         last failure per bird and which ones replace a plate
@@ -692,6 +694,128 @@ def _from_birdnet(
             }
         )
     return {"species": species, "recent": recent}, None
+
+
+# ----------------------------------------------------------------------
+# Which animals
+# ----------------------------------------------------------------------
+
+# BirdNET hears more than birds: its v2.4 labels hold crickets, katydids, frogs
+# and a few mammals, and Google's Perch model thousands of insects. BirdNET-Go
+# names each species' class and phylum from the taxonomy built into it, at
+# /api/v2/species/taxonomy, which answers offline and needs no token. A class
+# never changes, so each answer is kept for good in classes.json.
+#
+#   all       the default: everything BirdNET-Go reports, as before
+#   wildlife  every animal with a backbone (birds, frogs, bats), no insects
+#             or other invertebrates
+#   birds     birds alone
+ANIMALS = ("all", "wildlife", "birds")
+# the classes outside the backboned animals, for a server that gives a class
+# but no phylum
+INVERTEBRATE_CLASSES = frozenset(
+    {
+        "insecta",
+        "arachnida",
+        "malacostraca",
+        "gastropoda",
+        "bivalvia",
+        "cephalopoda",
+        "hydrozoa",
+        "trematoda",
+    }
+)
+# new species looked up in one refresh, so a busy first day stays inside the
+# time Tesserae gives a fetch; the rest are shown until a later refresh
+CLASS_LOOKUPS = 10
+CLASS_TIMEOUT_S = 4
+# after a lookup BirdNET-Go did not answer (an older build has no taxonomy
+# endpoint), how long to leave it be: a render reads the cached answer every
+# time, and asking again on each would be a request per bird per render
+CLASS_RETRY_S = 3600
+_TAXA_DOWN: dict[str, float] = {}
+
+
+def _taxon_lookup(base: str, token: str, sci: str) -> dict[str, Any] | None:
+    """What BirdNET-Go's taxonomy says ``sci`` is: {"class", "phylum"}, both
+    empty when it cannot place the name, or {"sound": True} for a sound class
+    such as "Dog" or "Engine". None when BirdNET-Go did not answer (or is too
+    old to have the endpoint), so the name is asked again on a later refresh."""
+    url = (
+        f"{base}/api/v2/species/taxonomy?scientific_name="
+        f"{urllib.parse.quote(sci)}&include_subspecies=false"
+    )
+    body, err = _json(url, token, timeout=CLASS_TIMEOUT_S)
+    if err or not isinstance(body, dict):
+        return None
+    tax = body.get("taxonomy") if isinstance(body.get("taxonomy"), dict) else {}
+    meta = body.get("metadata") if isinstance(body.get("metadata"), dict) else {}
+    cls = str(tax.get("class") or "")
+    # BirdNET-Go marks a sound class only in the note it gives in place of ranks
+    if not cls and "sound class" in str(meta.get("note") or "").lower():
+        return {"sound": True}
+    return {"class": cls, "phylum": str(tax.get("phylum") or "")}
+
+
+def _taxa(
+    base: str, token: str, data_dir: Path, scis: list[str]
+) -> dict[str, dict[str, Any]]:
+    """The kept classes for ``scis``, looking up at most CLASS_LOOKUPS new
+    names (in parallel) and keeping what BirdNET-Go answered."""
+    path = data_dir / "classes.json"
+    known = _read_json(path, {})
+    known = known if isinstance(known, dict) else {}
+    missing = [s for s in dict.fromkeys(scis) if s and s not in known][:CLASS_LOOKUPS]
+    if not missing or time.time() < _TAXA_DOWN.get(base, 0):
+        return known
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        found = list(pool.map(lambda s: _taxon_lookup(base, token, s), missing))
+    if None in found:
+        _TAXA_DOWN[base] = time.time() + CLASS_RETRY_S
+    new = {s: f for s, f in zip(missing, found, strict=True) if f is not None}
+    if new:
+        known.update(new)
+        with contextlib.suppress(OSError):
+            _write(path, json.dumps(known, sort_keys=True).encode())
+    return known
+
+
+def _animal_kept(taxon: dict[str, Any] | None, animals: str) -> bool:
+    """Whether a species stays on the page. One BirdNET-Go could not place, or
+    not yet looked up, is kept: a bird under a name the taxonomy lacks is never
+    lost, at the cost of an odd cricket on the page until it is placed."""
+    if animals == "all" or not isinstance(taxon, dict):
+        return True
+    if taxon.get("sound"):
+        return False
+    cls = str(taxon.get("class") or "").lower()
+    if not cls:
+        return True
+    if animals == "birds":
+        return cls == "aves"
+    phylum = str(taxon.get("phylum") or "").lower()
+    return phylum == "chordata" if phylum else cls not in INVERTEBRATE_CLASSES
+
+
+def _keep_animals(
+    raw: dict[str, Any], animals: str, base: str, token: str, data_dir: Path
+) -> dict[str, Any]:
+    """BirdNET-Go's answer with only the animals the cell asks for, in its
+    species and its recent detections alike. Done after the answer's cache,
+    so a change of the option shows at once."""
+    if animals == "all":
+        return raw
+    species = [s for s in raw.get("species", []) if isinstance(s, dict)]
+    recent = [d for d in raw.get("recent", []) if isinstance(d, dict)]
+    scis = [str(x.get("sci") or "") for x in species + recent]
+    taxa = _taxa(base, token, data_dir, scis)
+    return {
+        **raw,
+        "species": [
+            s for s in species if _animal_kept(taxa.get(s.get("sci")), animals)
+        ],
+        "recent": [d for d in recent if _animal_kept(taxa.get(d.get("sci")), animals)],
+    }
 
 
 # ----------------------------------------------------------------------
@@ -4015,9 +4139,11 @@ def _sheet(
 # ----------------------------------------------------------------------
 
 
-def _atlas(data_dir: Path, limit: int = ATLAS_MAX) -> dict[str, Any]:
+def _atlas(data_dir: Path, limit: int = ATLAS_MAX, keep: Any = None) -> dict[str, Any]:
     """Every bird ever heard here, from the rarity log: name, first and last
-    day, days heard; the ones heard most days first. {birds, since, days}."""
+    day, days heard; the ones heard most days first. {birds, since, days}.
+    ``keep``, given a log key (a scientific name, or a common name where
+    there was none), says whether that animal belongs on the sheet."""
     log = _read_json(data_dir / "rarity.json", {})
     log = log if isinstance(log, dict) else {}
     days = sorted(log.get("days") or []) if isinstance(log.get("days"), list) else []
@@ -4026,7 +4152,7 @@ def _atlas(data_dir: Path, limit: int = ATLAS_MAX) -> dict[str, Any]:
     birds = []
     for key, hits in seen.items():
         hits = sorted(h for h in hits if isinstance(h, str))
-        if not hits:
+        if not hits or (keep is not None and not keep(key)):
             continue
         birds.append(
             {
@@ -4559,6 +4685,7 @@ def _fetch(
     sort = "count" if options.get("sort") == "count" else "recent"
     want = _int(options.get("count"), 6, 1, 20)
     min_conf = _int(options.get("min_confidence"), 70, 10, 99)
+    animals = _choice(options.get("animals"), ANIMALS)
     refresh_min = _int(options.get("refresh_min"), 5, 1, 120)
     label = str(options.get("label") or "").strip()
     fal_key = _painting_key(settings)
@@ -4588,6 +4715,7 @@ def _fetch(
                 }
             with contextlib.suppress(OSError):
                 cache.write_text(json.dumps(raw), encoding="utf-8")
+        raw = _keep_animals(raw, animals, base, token, data_dir)
 
     species = [dict(s) for s in raw.get("species", [])]
     today_iso = now.strftime("%Y-%m-%d")
@@ -4699,7 +4827,18 @@ def _fetch(
             art_style,
         )
     elif layout == "atlas":
-        atlas = _atlas(data_dir)
+        keep = None
+        if base and animals != "all":
+            # the log may hold animals heard before the option was set
+            log = _read_json(data_dir / "rarity.json", {})
+            seen = log.get("seen") if isinstance(log, dict) else None
+            keys = list(seen) if isinstance(seen, dict) else []
+            taxa = _taxa(base, token, data_dir, keys)
+
+            def keep(key: str) -> bool:
+                return _animal_kept(taxa.get(key), animals)
+
+        atlas = _atlas(data_dir, keep=keep)
         notices = _attach_pictures(
             atlas["birds"],
             pictures,

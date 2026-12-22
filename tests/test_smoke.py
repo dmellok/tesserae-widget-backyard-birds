@@ -77,6 +77,14 @@ def _png_alpha() -> bytes:
     return buf.getvalue()
 
 
+@pytest.fixture(autouse=True)
+def _fresh_taxonomy_backoff():
+    """Each test meets BirdNET-Go's taxonomy afresh."""
+    server._TAXA_DOWN.clear()
+    yield
+    server._TAXA_DOWN.clear()
+
+
 @pytest.fixture
 def offline():
     """No network: plates, photos and fal all answer from here."""
@@ -175,6 +183,8 @@ def test_birdnet_parse_and_cache(tmp_path):
     seen = []
 
     def fake_json(url, token="", **kw):  # noqa: ARG001
+        if "/species/taxonomy?" in url:
+            return {"taxonomy": {"class": "Aves", "phylum": "Chordata"}}, None
         seen.append((url, token))
         return (daily if "species/daily" in url else recent), None
 
@@ -209,6 +219,188 @@ def test_birdnet_parse_and_cache(tmp_path):
         "low-confidence detections are dropped"
     )
     assert r["new_today"] == ["Amsel"]
+
+
+def _taxonomy_server(daily, recent, taxa, asked):
+    """A BirdNET-Go stub: its daily summary, recent detections and taxonomy.
+    ``taxa`` maps a scientific name to (class, phylum), "sound" for a sound
+    class, or None for a server too old to have the endpoint."""
+
+    def fake_json(url, token="", **kw):  # noqa: ARG001
+        if "/species/taxonomy?" in url:
+            q = server.urllib.parse.urlparse(url).query
+            sci = server.urllib.parse.parse_qs(q)["scientific_name"][0]
+            asked.append(sci)
+            t = taxa.get(sci, ("", ""))
+            if t is None:
+                return None, "HTTP 404"
+            if t == "sound":
+                note = "sound class, not a species; it has no taxonomy"
+                return {"scientific_name": sci, "metadata": {"note": note}}, None
+            tax = {"class": t[0], "phylum": t[1]} if t[0] else {}
+            return {"scientific_name": sci, "taxonomy": tax}, None
+        return (daily if "species/daily" in url else recent), None
+
+    return fake_json
+
+
+def _day(*birds):
+    return [
+        {
+            "scientific_name": sci,
+            "common_name": name,
+            "count": 5,
+            "hourly_counts": [0] * 7 + [5] + [0] * 16,
+            "first_heard": "07:10:00",
+            "latest_heard": "07:50:00",
+            "max_confidence": 0.9,
+        }
+        for name, sci in birds
+    ]
+
+
+BIRD = ("Eurasian Blackbird", "Turdus merula")
+CRICKET = ("Allard's Ground Cricket", "Allonemobius allardi")
+FROG = ("American Bullfrog", "Lithobates catesbeianus")
+DOG = ("Dog", "Dog")
+ODD = ("Western Cattle Egret", "Bubulcus ibis")  # a name the taxonomy lacks
+TAXA = {
+    "Turdus merula": ("Aves", "Chordata"),
+    "Allonemobius allardi": ("Insecta", "Arthropoda"),
+    "Lithobates catesbeianus": ("Amphibia", "Chordata"),
+    "Dog": "sound",
+}
+
+
+@pytest.mark.parametrize(
+    ("animals", "kept"),
+    [
+        (
+            "wildlife",
+            ["American Bullfrog", "Eurasian Blackbird", "Western Cattle Egret"],
+        ),
+        ("birds", ["Eurasian Blackbird", "Western Cattle Egret"]),
+        (
+            None,
+            [
+                "Allard's Ground Cricket",
+                "American Bullfrog",
+                "Dog",
+                "Eurasian Blackbird",
+                "Western Cattle Egret",
+            ],
+        ),
+    ],
+)
+def test_animals_shown(tmp_path, animals, kept):
+    daily = _day(BIRD, CRICKET, FROG, DOG, ODD)
+    recent = [
+        {"commonName": n, "scientificName": s, "time": "07:50:00", "confidence": 0.9}
+        for n, s in (CRICKET, BIRD)
+    ]
+    asked = []
+    opts = {**BERLIN, "url": "birdnet.local", "pictures": "none", "animals": animals}
+    with (
+        _at(8, tz="Europe/Berlin"),
+        patch.object(
+            server, "_json", side_effect=_taxonomy_server(daily, recent, TAXA, asked)
+        ),
+    ):
+        r = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+        server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+    assert sorted(s["name"] for s in r["species"]) == kept
+    assert [d["name"] for d in r["recent"]] == [
+        n for n, _ in (CRICKET, BIRD) if n in kept
+    ]
+    if animals is None:
+        assert asked == [], "by default everything is shown and nothing looked up"
+    else:
+        assert sorted(asked) == sorted({s for _, s in (BIRD, CRICKET, FROG, DOG, ODD)})
+        assert len(asked) == 5, "each species is looked up once and kept"
+        log = json.loads((tmp_path / "rarity.json").read_text())
+        assert "Allonemobius allardi" not in log["seen"], "insects stay out of the log"
+
+
+def test_animals_without_the_taxonomy_endpoint_keep_everything(tmp_path):
+    """An older BirdNET-Go without the endpoint: nothing is hidden, nothing
+    is kept as unplaced, and it is left be for a while rather than asked on
+    every render."""
+    daily = _day(BIRD, CRICKET)
+    asked = []
+    taxa = {"Turdus merula": None, "Allonemobius allardi": None}
+    opts = {**BERLIN, "url": "birdnet.local", "pictures": "none", "animals": "birds"}
+    with (
+        _at(8, tz="Europe/Berlin"),
+        patch.object(
+            server, "_json", side_effect=_taxonomy_server(daily, [], taxa, asked)
+        ),
+    ):
+        r = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+        server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+    assert len(r["species"]) == 2
+    assert len(asked) == 2, "asked once, then left be"
+    assert not (tmp_path / "classes.json").exists()
+    server._TAXA_DOWN["http://birdnet.local"] = 0  # an hour on
+    with (
+        _at(9, tz="Europe/Berlin"),
+        patch.object(
+            server, "_json", side_effect=_taxonomy_server(daily, [], taxa, asked)
+        ),
+    ):
+        server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+    assert len(asked) == 4, "and asked again later"
+
+
+def test_animals_lookups_per_refresh_are_capped(tmp_path):
+    many = [(f"Cricket {i}", f"Gryllus sp{i:02d}") for i in range(14)]
+    taxa = {s: ("Insecta", "Arthropoda") for _, s in many}
+    asked = []
+    opts = {**BERLIN, "url": "birdnet.local", "pictures": "none", "animals": "birds"}
+    with (
+        _at(8, tz="Europe/Berlin"),
+        patch.object(
+            server, "_json", side_effect=_taxonomy_server(_day(*many), [], taxa, asked)
+        ),
+    ):
+        r = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+        assert len(asked) == server.CLASS_LOOKUPS
+        assert len(r["species"]) == 14 - server.CLASS_LOOKUPS, (
+            "the ones not yet looked up are shown this time"
+        )
+        r = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+    assert len(asked) == 14
+    assert r["species"] == []
+
+
+def test_atlas_leaves_out_insects_logged_before(tmp_path):
+    (tmp_path / "rarity.json").write_text(
+        json.dumps(
+            {
+                "days": ["2026-10-10"],
+                "seen": {
+                    "Turdus merula": ["2026-10-10"],
+                    "Allonemobius allardi": ["2026-10-10"],
+                },
+                "names": {"Turdus merula": BIRD[0], "Allonemobius allardi": CRICKET[0]},
+            }
+        )
+    )
+    asked = []
+    opts = {
+        **BERLIN,
+        "url": "birdnet.local",
+        "pictures": "none",
+        "layout": "atlas",
+        "animals": "wildlife",
+    }
+    with (
+        _at(8, tz="Europe/Berlin"),
+        patch.object(
+            server, "_json", side_effect=_taxonomy_server(_day(BIRD), [], TAXA, asked)
+        ),
+    ):
+        r = server.fetch(opts, {}, ctx={"data_dir": str(tmp_path)})
+    assert [b["name"] for b in r["atlas"]["birds"]] == [BIRD[0]]
 
 
 def test_birdnet_errors_are_friendly(tmp_path):
@@ -1585,7 +1777,7 @@ def test_a_window_under_a_day_is_counted_off_the_feed(tmp_path):
             ctx={"data_dir": str(tmp_path)},
         )
     assert any(f"detections/recent?limit={server.FEED_SCAN}" in u for u in seen)
-    assert not any("species/" in u for u in seen), "the feed covers the hour"
+    assert not any("analytics/species/" in u for u in seen), "the feed covers the hour"
     got = {s["name"]: s["count"] for s in r["species"]}
     # the robin is before the hour, the unsure great tit below the confidence
     assert got == {"Amsel": 2, "Kohlmeise": 1}

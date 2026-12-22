@@ -10,11 +10,12 @@ Until you point it at a BirdNET-Go server, it runs a **demo garden**: a believab
 
 ## Connecting BirdNET-Go
 
-Put BirdNET-Go's address in **BirdNET-Go address**, for example `http://birdnet.local:8080`. The widget reads three endpoints from BirdNET-Go's v2 API:
+Put BirdNET-Go's address in **BirdNET-Go address**, for example `http://birdnet.local:8080`. The widget reads four endpoints from BirdNET-Go's v2 API:
 
 - `/api/v2/analytics/species/daily`: today's species, with counts per hour, first and last heard, and the new-species flag
 - `/api/v2/detections/recent`: the latest individual detections, and for a window shorter than a day the last thousand, counted per bird
 - `/api/v2/analytics/species/summary`: the species over a longer window (the last 3 days to all time)
+- `/api/v2/species/taxonomy`: what each species is (bird, frog, bat, insect), asked once per species and kept, only when **Animals shown** leaves some out
 
 BirdNET-Go's reads stay public even with its Basic Authentication on (the password guards the settings pages), so **BirdNET-Go token** (under More options) is normally left blank. It is there for a reverse proxy or a BirdNET-Go build that wants a bearer token; the token is only ever sent to the BirdNET-Go address, never to a thumbnail host it links to.
 
@@ -42,7 +43,7 @@ Four more frame the bird as an object. **Postage stamp** puts it on a perforated
 
 ## Options
 
-Only a few options are always shown: the BirdNET-Go address, the layout, the pictures and the panel. The rest appear under the choice they belong to (the cluster's options under the cluster layout, the art style under the AI picture options), and the fine-tuning (typeface, after dark, bird names, order, minimum confidence, the foot of the page, place, garden name, refresh, and the cluster's text and painting details) is in the collapsed **More options** at the end. An older Tesserae shows them all as before.
+Only a few options are always shown: the BirdNET-Go address, the layout, the pictures and the panel. The rest appear under the choice they belong to (the cluster's options under the cluster layout, the art style under the AI picture options), and the fine-tuning (typeface, after dark, bird names, order, minimum confidence, animals shown, the foot of the page, place, garden name, refresh, and the cluster's text and painting details) is in the collapsed **More options** at the end. An older Tesserae shows them all as before.
 
 **Window** is how far back the page looks, as in Fugleramme: the last 15 or 30 minutes, the last hour, 3, 6 or 12 hours, today (BirdNET-Go's day as it fills, the default), the last 3 days, the last week, the last 30 days or all time. A window shorter than a day is counted off BirdNET-Go's latest detections, so its hours show on the strips; if the last thousand detections do not reach back that far, it falls back to the species summary. The longer windows come from BirdNET-Go's species summary over the dates the window touches, rounded outward, keeping the birds whose last call is inside the window; the summary has no hours, so the hour strips are left off. The day chart and the dawn chorus always show today. The page's words follow the window ("heard in the last hour", "calls this week").
 
@@ -59,6 +60,8 @@ Only a few options are always shown: the BirdNET-Go address, the layout, the pic
 Every layout adapts to portrait cells. At full bleed, a plate is never cropped: it is fitted whole into the space the caption leaves, and the rest of the cell is filled with the plate's own paper colour.
 
 **Confidence** prints how sure BirdNET was of each bird after its name, as a whole percentage (`Anna's Hummingbird · 92%`): the highest confidence among that bird's detections in the window the page shows. It is off by default, and covers the field log, latest visitor, gallery, day chart, book plate and dawn chorus (after the time, there). The cluster has the same figure as a choice in **Text under each bird**; where its birds are numbered against a key, or the page is a montage, the figure follows the name. The atlas is a life list with no window, so it has none, and the full bleed captions keep their own wording (field notebook, museum label and specimen tag already give it).
+
+**Animals shown** can keep insects off the page. BirdNET hears more than birds: its labels include crickets, katydids, frogs and a few mammals, and Google's Perch model thousands of insects. The widget asks BirdNET-Go's own taxonomy, built into it and offline, what each species is, once per species, and keeps the answer. *Everything BirdNET-Go hears* (the default) shows all of it, as before, and looks nothing up; *birds, frogs and bats* leaves out insects and the other invertebrates; *birds only* keeps the birds alone. Sound classes BirdNET-Go reports, such as Dog or Engine, are left out by the last two. A species BirdNET-Go cannot place is always shown, so a bird under a name its taxonomy lacks is never hidden, and so is everything on a BirdNET-Go too old to have the taxonomy endpoint. A new species shows until it is looked up, at most ten a refresh. The filter covers every layout, the atlas included, and keeps insects out of the garden log that rarity is counted from; BirdNET-Go itself still records them.
 
 **Chart labels** puts numbers on the day chart's cells and the field log's activity strip: a count in every cell, or only in each bird's busiest hour.
 

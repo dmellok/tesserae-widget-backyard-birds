@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-20
+
+- **Animals shown** can keep the insects BirdNET-Go hears (crickets, katydids, and thousands more with the Perch model) off the page. A new option (under More options) asks BirdNET-Go's built-in taxonomy what each species is, once per species, and shows everything (the default, as before), birds, frogs and bats, or birds only. Sound classes such as Dog and Engine are left out unless everything is shown. A species the taxonomy cannot place is always shown, as is everything on a BirdNET-Go without the taxonomy endpoint. It covers every layout and the atlas, and keeps insects out of the garden log rarity is counted from.
+
 ## [0.20.0] - 2026-12-04
 
 - **Confidence** on the other pages that name each bird: a new option (under More options) prints BirdNET's highest confidence for the bird in the window after its name, as a whole percentage (`Anna's Hummingbird · 92%`), on the field log, latest visitor, gallery, day chart, book plate and dawn chorus. Off by default. (#3)
