@@ -1,7 +1,7 @@
 {
   "tesserae_compat": "1.x",
   "name": "Backyard Birds",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "kind": "widget",
   "render": {
     "warm_ahead_s": 150
@@ -1548,6 +1548,33 @@
         {
           "value": "90",
           "label": "90%"
+        }
+      ],
+      "advanced": true
+    },
+    {
+      "name": "animals",
+      "type": "select",
+      "label": "Animals shown",
+      "default": "all",
+      "show_if": {
+        "url": {
+          "not": ""
+        }
+      },
+      "help": "BirdNET also hears crickets, katydids, frogs and bats. Which of them the page shows, going by the class BirdNET-Go's taxonomy gives each species. A species BirdNET-Go cannot place is always shown.",
+      "choices": [
+        {
+          "value": "all",
+          "label": "Everything BirdNET-Go hears"
+        },
+        {
+          "value": "wildlife",
+          "label": "Birds, frogs and bats (no insects)"
+        },
+        {
+          "value": "birds",
+          "label": "Birds only"
         }
       ],
       "advanced": true
