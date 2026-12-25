@@ -739,13 +739,21 @@ _TAXA_DOWN: dict[str, float] = {}
 def _taxon_lookup(base: str, token: str, sci: str) -> dict[str, Any] | None:
     """What BirdNET-Go's taxonomy says ``sci`` is: {"class", "phylum"}, both
     empty when it cannot place the name, or {"sound": True} for a sound class
-    such as "Dog" or "Engine". None when BirdNET-Go did not answer (or is too
-    old to have the endpoint), so the name is asked again on a later refresh."""
+    such as "Dog" or "Engine". A name BirdNET-Go refuses outright (HTTP 400)
+    counts as one it cannot place. None when BirdNET-Go did not answer (or is
+    too old to have the endpoint), so the name is asked again on a later
+    refresh."""
     url = (
         f"{base}/api/v2/species/taxonomy?scientific_name="
         f"{urllib.parse.quote(sci)}&include_subspecies=false"
     )
     body, err = _json(url, token, timeout=CLASS_TIMEOUT_S)
+    # BirdNET-Go answers 400 for a name with no space in it that is not a sound
+    # class (the atlas can hand over a one-word common name). That is an answer
+    # about the name, not a server that is down: keep it as unplaced, or it is
+    # asked on every refresh and holds one of the CLASS_LOOKUPS places for good
+    if err == "HTTP 400":
+        return {"class": "", "phylum": ""}
     if err or not isinstance(body, dict):
         return None
     tax = body.get("taxonomy") if isinstance(body.get("taxonomy"), dict) else {}

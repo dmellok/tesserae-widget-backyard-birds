@@ -351,6 +351,57 @@ def test_animals_without_the_taxonomy_endpoint_keep_everything(tmp_path):
     assert len(asked) == 4, "and asked again later"
 
 
+def test_animals_a_refused_name_is_kept_as_unplaced(tmp_path):
+    """BirdNET-Go answers 400 for a one-word name that is not a sound class.
+    That is kept as a species it cannot place, so it is asked once, and it
+    does not stop the other look-ups for an hour."""
+    base = "http://birdnet.local"
+    asked = []
+
+    def fake_json(url, token="", **kw):  # noqa: ARG001
+        sci = server.urllib.parse.parse_qs(server.urllib.parse.urlparse(url).query)[
+            "scientific_name"
+        ][0]
+        asked.append(sci)
+        if " " not in sci:
+            return None, "HTTP 400"
+        return {"taxonomy": {"class": "Aves", "phylum": "Chordata"}}, None
+
+    one_word = [f"Robin{i}" for i in range(server.CLASS_LOOKUPS)]
+    with patch.object(server, "_json", side_effect=fake_json):
+        known = server._taxa(base, "", tmp_path, [*one_word, "Turdus merula"])
+        assert base not in server._TAXA_DOWN, "a 400 is not a server that is down"
+        assert all(known[n] == {"class": "", "phylum": ""} for n in one_word)
+        assert all(server._animal_kept(known[n], "birds") for n in one_word)
+        known = server._taxa(base, "", tmp_path, [*one_word, "Turdus merula"])
+    assert known["Turdus merula"] == {"class": "Aves", "phylum": "Chordata"}
+    assert sorted(asked) == sorted([*one_word, "Turdus merula"]), "each asked once"
+    kept = json.loads((tmp_path / "classes.json").read_text())
+    assert set(kept) == {*one_word, "Turdus merula"}
+
+
+@pytest.mark.parametrize("err", ["unreachable", "HTTP 404", "HTTP 500"])
+def test_animals_an_unanswered_lookup_still_backs_off(tmp_path, err):
+    """A connection error, a missing endpoint or a server error keeps nothing
+    and leaves BirdNET-Go be for the hour."""
+    base = "http://birdnet.local"
+    asked = []
+
+    def fake_json(url, token="", **kw):  # noqa: ARG001
+        asked.append(url)
+        return None, err
+
+    with (
+        patch.object(server, "_json", side_effect=fake_json),
+        patch.object(server.time, "time", return_value=1000.0),
+    ):
+        assert server._taxa(base, "", tmp_path, ["Robin", "Turdus merula"]) == {}
+        assert server._TAXA_DOWN[base] == 1000.0 + server.CLASS_RETRY_S
+        server._taxa(base, "", tmp_path, ["Robin", "Turdus merula"])
+    assert len(asked) == 2, "asked once, then left be"
+    assert not (tmp_path / "classes.json").exists()
+
+
 def test_animals_lookups_per_refresh_are_capped(tmp_path):
     many = [(f"Cricket {i}", f"Gryllus sp{i:02d}") for i in range(14)]
     taxa = {s: ("Insecta", "Arthropoda") for _, s in many}

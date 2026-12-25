@@ -4,7 +4,7 @@
 
 ## [0.21.0] - 2026-12-20
 
-- **Animals shown** can keep the insects BirdNET-Go hears (crickets, katydids, and thousands more with the Perch model) off the page. A new option (under More options) asks BirdNET-Go's built-in taxonomy what each species is, once per species, and shows everything (the default, as before), birds, frogs and bats, or birds only. Sound classes such as Dog and Engine are left out unless everything is shown. A species the taxonomy cannot place is always shown, as is everything on a BirdNET-Go without the taxonomy endpoint. It covers every layout and the atlas, and keeps insects out of the garden log rarity is counted from.
+- **Animals shown** can keep the insects BirdNET-Go hears (crickets, katydids, and thousands more with the Perch model) off the page. A new option (under More options) asks BirdNET-Go's built-in taxonomy what each species is, once per species, and shows everything (the default, as before), birds, frogs and bats, or birds only. Sound classes such as Dog and Engine are left out unless everything is shown. A species the taxonomy cannot place is always shown, as is everything on a BirdNET-Go without the taxonomy endpoint. A name BirdNET-Go refuses (a one-word name from the atlas, answered with HTTP 400) is kept as one it cannot place and not asked again, so it no longer holds up the other look-ups. It covers every layout and the atlas, and keeps insects out of the garden log rarity is counted from.
 
 ## [0.20.0] - 2026-12-04
 
