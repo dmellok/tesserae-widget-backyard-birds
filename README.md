@@ -8,6 +8,13 @@ A [Tesserae](https://github.com/dmellok/tesserae) widget showing the birds [Bird
 
 Until you point it at a BirdNET-Go server, it runs a **demo garden**: a believable day of birdsong for wherever the cell's (or the app's) location is, in Australia, Europe or North America, built from the clock so it fills in through the morning. You can try every layout without a microphone.
 
+## Native screens
+
+Add the native card or page from **Add → Native widgets**. Cream is the default
+on first use and prints on white paper. Black is the second choice on lit screens.
+**LAST HEARD** identifies the latest bird even if a larger painting takes the
+central place. The card always shows the most recent bird.
+
 ## Connecting BirdNET-Go
 
 Put BirdNET-Go's address in **BirdNET-Go address**, for example `http://birdnet.local:8080`. The widget reads four endpoints from BirdNET-Go's v2 API:

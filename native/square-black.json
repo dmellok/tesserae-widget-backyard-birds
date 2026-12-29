@@ -1,0 +1,982 @@
+{
+  "type": "box",
+  "fill": "#000000",
+  "radius": 0,
+  "children": [
+    {
+      "type": "box",
+      "w": 452,
+      "h": 444,
+      "children": [
+        {"type": "text", "text": "BACKYARD BIRDS", "x": 0, "y": 3, "font_size": 14, "color": "#FFFFFF", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "letter_space": 2},
+        {"type": "text", "bind": "date", "x": 0, "y": 0, "font_size": 17, "color": "#FFFFFF", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"},
+        {"type": "box", "w": 452, "h": 1, "children": [], "x": 0, "y": 29, "fill": "#494B4B", "paper": {"fill": "#FFFFFF"}},
+        {"type": "box", "w": 452, "h": 1, "children": [], "x": 0, "y": 414, "fill": "#494B4B", "paper": {"fill": "#FFFFFF"}},
+        {"type": "text", "bind": "total", "x": 0, "y": 424, "font_size": 15, "color": "#FFFFFF", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls today"},
+        {
+          "type": "text",
+          "text": "DEMO GARDEN",
+          "x": 0,
+          "y": 425,
+          "font_size": 11,
+          "color": "#ABB9B9",
+          "font": "semibold",
+          "tabular": true,
+          "paper": {"color": "#FFFFFF"},
+          "align": "center",
+          "anchor": "top",
+          "letter_space": 2,
+          "when": "demo"
+        },
+        {
+          "type": "text",
+          "bind": "kinds",
+          "x": 0,
+          "y": 424,
+          "font_size": 15,
+          "color": "#FFFFFF",
+          "font": "semibold",
+          "tabular": true,
+          "paper": {"color": "#FFFFFF"},
+          "align": "right",
+          "anchor": "top-right",
+          "unit": " species"
+        },
+        {
+          "type": "each",
+          "w": 452,
+          "h": 444,
+          "bind": "song",
+          "max": 8,
+          "place": {"x": [226, 75, 374, 380, 67, 213, 365, 81], "y": [131, 87, 90, 223, 228, 325, 339, 340], "by": "$.key", "ease": 800, "fade": 800},
+          "item": {
+            "type": "box",
+            "w": 142,
+            "h": 142,
+            "children": [
+              {"type": "image", "w": 142, "h": 142, "bind": "night0", "frame": false, "when": "$.art", "x": 0, "y": 0},
+              {
+                "type": "box",
+                "w": 116,
+                "h": 116,
+                "children": [
+                  {"type": "polygon", "x": 0, "y": 0, "w": 116, "h": 116, "points": [[0, 34], [15, 28], [20, 21], [28, 17], [37, 19], [45, 24], [51, 34], [66, 41], [84, 57], [92, 67], [116, 84], [114, 87], [97, 81], [109, 89], [104, 90], [74, 75], [63, 80], [45, 81], [31, 75], [23, 66], [19, 51], [16, 37]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                  {"type": "box", "w": 5, "h": 5, "children": [], "x": 26, "y": 27, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                ],
+                "x": 13,
+                "y": 13,
+                "unless": "$.art"
+              }
+            ]
+          },
+          "following": [
+            {
+              "type": "box",
+              "w": 95,
+              "h": 95,
+              "children": [
+                {"type": "image", "w": 95, "h": 95, "bind": "night1", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 78,
+                  "h": 78,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 78, "h": 78, "points": [[0, 23], [10, 19], [13, 14], [19, 12], [25, 12], [30, 16], [34, 23], [44, 27], [56, 38], [62, 45], [78, 56], [76, 58], [66, 55], [73, 60], [70, 61], [50, 51], [42, 54], [30, 55], [21, 51], [16, 44], [12, 34], [11, 25]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 3, "h": 3, "children": [], "x": 17, "y": 18, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 8,
+                  "y": 8,
+                  "unless": "$.art"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 95,
+              "h": 95,
+              "children": [
+                {"type": "image", "w": 95, "h": 95, "bind": "night2", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 78,
+                  "h": 78,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 78, "h": 78, "points": [[0, 23], [10, 19], [13, 14], [19, 12], [25, 12], [30, 16], [34, 23], [44, 27], [56, 38], [62, 45], [78, 56], [76, 58], [66, 55], [73, 60], [70, 61], [50, 51], [42, 54], [30, 55], [21, 51], [16, 44], [12, 34], [11, 25]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 3, "h": 3, "children": [], "x": 17, "y": 18, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 8,
+                  "y": 8,
+                  "unless": "$.art"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 82,
+              "h": 82,
+              "children": [
+                {"type": "image", "w": 82, "h": 82, "bind": "night3", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 67,
+                  "h": 67,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 67, "h": 67, "points": [[0, 19], [9, 16], [11, 12], [16, 10], [21, 11], [26, 14], [29, 19], [38, 23], [48, 33], [53, 39], [67, 48], [66, 50], [56, 47], [63, 52], [60, 52], [43, 44], [36, 46], [26, 47], [18, 44], [13, 38], [11, 29], [9, 21]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 3, "h": 3, "children": [], "x": 15, "y": 15, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 7,
+                  "y": 7,
+                  "unless": "$.art"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 73,
+              "h": 73,
+              "children": [
+                {"type": "image", "w": 73, "h": 73, "bind": "night4", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 60,
+                  "h": 60,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 60, "h": 60, "points": [[0, 17], [8, 14], [10, 11], [14, 9], [19, 10], [23, 13], [26, 17], [34, 21], [43, 29], [47, 35], [60, 43], [59, 45], [50, 42], [56, 46], [54, 47], [38, 39], [32, 41], [23, 42], [16, 39], [12, 34], [10, 26], [8, 19]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 2, "h": 2, "children": [], "x": 13, "y": 14, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 6,
+                  "y": 6,
+                  "unless": "$.art"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 75,
+              "h": 75,
+              "children": [
+                {"type": "image", "w": 75, "h": 75, "bind": "night5", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 61,
+                  "h": 61,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 61, "h": 61, "points": [[0, 18], [8, 15], [10, 11], [15, 9], [20, 10], [24, 13], [27, 18], [35, 21], [44, 30], [48, 35], [61, 44], [60, 46], [51, 43], [57, 47], [55, 48], [39, 40], [33, 42], [24, 43], [16, 40], [12, 35], [10, 27], [9, 20]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 2, "h": 2, "children": [], "x": 13, "y": 14, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 7,
+                  "y": 7,
+                  "unless": "$.art"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 62,
+              "h": 62,
+              "children": [
+                {"type": "image", "w": 62, "h": 62, "bind": "night6", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 51,
+                  "h": 51,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 51, "h": 51, "points": [[0, 15], [7, 12], [9, 9], [12, 8], [16, 8], [20, 11], [22, 15], [29, 18], [37, 25], [40, 30], [51, 37], [50, 38], [43, 36], [48, 39], [46, 40], [33, 33], [28, 35], [20, 36], [14, 33], [10, 29], [8, 22], [7, 16]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 2, "h": 2, "children": [], "x": 11, "y": 12, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 5,
+                  "y": 5,
+                  "unless": "$.art"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 59,
+              "h": 59,
+              "children": [
+                {"type": "image", "w": 59, "h": 59, "bind": "night7", "frame": false, "when": "$.art", "x": 0, "y": 0},
+                {
+                  "type": "box",
+                  "w": 48,
+                  "h": 48,
+                  "children": [
+                    {"type": "polygon", "x": 0, "y": 0, "w": 48, "h": 48, "points": [[0, 14], [6, 12], [8, 9], [12, 7], [15, 8], [19, 10], [21, 14], [27, 17], [35, 24], [38, 28], [48, 35], [47, 36], [40, 34], [45, 37], [43, 37], [31, 31], [26, 33], [19, 34], [13, 31], [10, 27], [8, 21], [7, 15]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                    {"type": "box", "w": 2, "h": 2, "children": [], "x": 11, "y": 11, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                  ],
+                  "x": 5,
+                  "y": 5,
+                  "unless": "$.art"
+                }
+              ]
+            }
+          ],
+          "empty": {
+            "type": "box",
+            "w": 452,
+            "h": 89,
+            "children": [
+              {
+                "type": "text",
+                "text": "Listening for birds",
+                "x": 0,
+                "y": 2,
+                "font_size": 27,
+                "color": "#FFFFFF",
+                "font": "display",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "center",
+                "anchor": "top"
+              },
+              {
+                "type": "text",
+                "text": "No calls recorded today",
+                "x": 0,
+                "y": 54,
+                "font_size": 17,
+                "color": "#ABB9B9",
+                "font": "regular",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "center",
+                "anchor": "top"
+              }
+            ],
+            "anchor": "center"
+          },
+          "layouts": [
+            {
+              "max": 1,
+              "x": [225],
+              "y": [186],
+              "items": [{"type": "box", "w": 286, "h": 286, "children": [{"type": "image", "w": 286, "h": 286, "bind": "night0", "frame": false, "when": "$.art", "x": 0, "y": 0}]}]
+            },
+            {
+              "max": 3,
+              "x": [102, 103, 348],
+              "y": [119, 273, 291],
+              "items": [
+                {"type": "box", "w": 155, "h": 155, "children": [{"type": "image", "w": 155, "h": 155, "bind": "night0", "frame": false, "when": "$.art", "x": 0, "y": 0}]},
+                {"type": "box", "w": 143, "h": 143, "children": [{"type": "image", "w": 143, "h": 143, "bind": "night1", "frame": false, "when": "$.art", "x": 0, "y": 0}]},
+                {"type": "box", "w": 135, "h": 135, "children": [{"type": "image", "w": 135, "h": 135, "bind": "night2", "frame": false, "when": "$.art", "x": 0, "y": 0}]}
+              ]
+            },
+            {
+              "max": 5,
+              "x": [225, 76, 377, 336, 94],
+              "y": [117, 84, 93, 309, 309],
+              "items": [
+                {"type": "box", "w": 142, "h": 142, "children": [{"type": "image", "w": 142, "h": 142, "bind": "night0", "frame": false, "when": "$.art", "x": 0, "y": 0}]},
+                {"type": "box", "w": 90, "h": 90, "children": [{"type": "image", "w": 90, "h": 90, "bind": "night1", "frame": false, "when": "$.art", "x": 0, "y": 0}]},
+                {"type": "box", "w": 103, "h": 103, "children": [{"type": "image", "w": 103, "h": 103, "bind": "night2", "frame": false, "when": "$.art", "x": 0, "y": 0}]},
+                {"type": "box", "w": 109, "h": 109, "children": [{"type": "image", "w": 109, "h": 109, "bind": "night3", "frame": false, "when": "$.art", "x": 0, "y": 0}]},
+                {"type": "box", "w": 109, "h": 109, "children": [{"type": "image", "w": 109, "h": 109, "bind": "night4", "frame": false, "when": "$.art", "x": 0, "y": 0}]}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "each",
+          "w": 452,
+          "h": 444,
+          "bind": "song",
+          "max": 8,
+          "place": {"x": [226, 76, 374, 380, 67, 214, 366, 81], "y": [231, 163, 158, 284, 284, 382, 389, 389], "by": "$.label", "ease": 800, "fade": 300, "fade_out_first": true},
+          "item": {
+            "type": "box",
+            "w": 186,
+            "h": 52,
+            "children": [
+              {
+                "type": "text",
+                "bind": "$.caption",
+                "x": 0,
+                "y": 16,
+                "font_size": 14,
+                "color": "#FFFFFF",
+                "font": "display",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "center",
+                "anchor": "top",
+                "w": 186,
+                "h": 19
+              },
+              {
+                "type": "box",
+                "w": 101,
+                "h": 18,
+                "children": [
+                  {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 12, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                  {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 12, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                ],
+                "anchor": "top",
+                "y": 35
+              },
+              {
+                "type": "text",
+                "text": "LAST HEARD",
+                "x": 0,
+                "y": 0,
+                "font_size": 11,
+                "color": "#ABB9B9",
+                "font": "semibold",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "center",
+                "anchor": "top",
+                "letter_space": 2,
+                "when": "$.heard"
+              }
+            ]
+          },
+          "following": [
+            {
+              "type": "box",
+              "w": 150,
+              "h": 50,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 16,
+                  "font_size": 12,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 150,
+                  "h": 18
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 34
+                },
+                {
+                  "type": "text",
+                  "text": "LAST HEARD",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 11,
+                  "color": "#ABB9B9",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "letter_space": 2,
+                  "when": "$.heard"
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 145,
+              "h": 34,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 12,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 145,
+                  "h": 18
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 18
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 138,
+              "h": 34,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 12,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 138,
+                  "h": 18
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 18
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 129,
+              "h": 33,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 11,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 129,
+                  "h": 17
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 17
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 122,
+              "h": 33,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 11,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 122,
+                  "h": 17
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 17
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 131,
+              "h": 33,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 11,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 131,
+                  "h": 17
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 17
+                }
+              ]
+            },
+            {
+              "type": "box",
+              "w": 133,
+              "h": 33,
+              "children": [
+                {
+                  "type": "text",
+                  "bind": "$.brief",
+                  "x": 0,
+                  "y": 0,
+                  "font_size": 11,
+                  "color": "#FFFFFF",
+                  "font": "semibold",
+                  "tabular": true,
+                  "paper": {"color": "#FFFFFF"},
+                  "align": "center",
+                  "anchor": "top",
+                  "w": 133,
+                  "h": 17
+                },
+                {
+                  "type": "box",
+                  "w": 101,
+                  "h": 17,
+                  "children": [
+                    {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                    {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                  ],
+                  "anchor": "top",
+                  "y": 17
+                }
+              ]
+            }
+          ],
+          "layouts": [
+            {
+              "max": 1,
+              "x": [226],
+              "y": [366],
+              "items": [
+                {
+                  "type": "box",
+                  "w": 431,
+                  "h": 68,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.caption",
+                      "x": 0,
+                      "y": 18,
+                      "font_size": 24,
+                      "color": "#FFFFFF",
+                      "font": "display",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 431,
+                      "h": 29
+                    },
+                    {
+                      "type": "box",
+                      "w": 118,
+                      "h": 22,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 16, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 16, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 47
+                    },
+                    {
+                      "type": "text",
+                      "text": "LAST HEARD",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 12,
+                      "color": "#ABB9B9",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "letter_space": 2,
+                      "when": "$.heard"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "max": 3,
+              "x": [303, 103, 348],
+              "y": [118, 377, 382],
+              "items": [
+                {
+                  "type": "box",
+                  "w": 247,
+                  "h": 62,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.caption",
+                      "x": 0,
+                      "y": 18,
+                      "font_size": 18,
+                      "color": "#FFFFFF",
+                      "font": "display",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 247,
+                      "h": 23
+                    },
+                    {
+                      "type": "box",
+                      "w": 118,
+                      "h": 22,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 16, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 16, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 41
+                    },
+                    {
+                      "type": "text",
+                      "text": "LAST HEARD",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 12,
+                      "color": "#ABB9B9",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "letter_space": 2,
+                      "when": "$.heard"
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "w": 203,
+                  "h": 58,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.brief",
+                      "x": 0,
+                      "y": 18,
+                      "font_size": 15,
+                      "color": "#FFFFFF",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 203,
+                      "h": 21
+                    },
+                    {
+                      "type": "box",
+                      "w": 118,
+                      "h": 20,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 14, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 14, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 39
+                    },
+                    {
+                      "type": "text",
+                      "text": "LAST HEARD",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 12,
+                      "color": "#ABB9B9",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "letter_space": 2,
+                      "when": "$.heard"
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "w": 203,
+                  "h": 40,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.brief",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 15,
+                      "color": "#FFFFFF",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 203,
+                      "h": 21
+                    },
+                    {
+                      "type": "box",
+                      "w": 118,
+                      "h": 20,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 14, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 14, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 21
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "max": 5,
+              "x": [226, 76, 378, 337, 94],
+              "y": [219, 157, 165, 385, 385],
+              "items": [
+                {
+                  "type": "box",
+                  "w": 205,
+                  "h": 56,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.caption",
+                      "x": 0,
+                      "y": 18,
+                      "font_size": 15,
+                      "color": "#FFFFFF",
+                      "font": "display",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 205,
+                      "h": 20
+                    },
+                    {
+                      "type": "box",
+                      "w": 101,
+                      "h": 19,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 13, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 13, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 38
+                    },
+                    {
+                      "type": "text",
+                      "text": "LAST HEARD",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 12,
+                      "color": "#ABB9B9",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "letter_space": 2,
+                      "when": "$.heard"
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "w": 148,
+                  "h": 50,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.brief",
+                      "x": 0,
+                      "y": 16,
+                      "font_size": 12,
+                      "color": "#FFFFFF",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 148,
+                      "h": 18
+                    },
+                    {
+                      "type": "box",
+                      "w": 101,
+                      "h": 17,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 34
+                    },
+                    {
+                      "type": "text",
+                      "text": "LAST HEARD",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 11,
+                      "color": "#ABB9B9",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "letter_space": 2,
+                      "when": "$.heard"
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "w": 146,
+                  "h": 34,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.brief",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 12,
+                      "color": "#FFFFFF",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 146,
+                      "h": 18
+                    },
+                    {
+                      "type": "box",
+                      "w": 101,
+                      "h": 17,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 11, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 18
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "w": 154,
+                  "h": 36,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.brief",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 13,
+                      "color": "#FFFFFF",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 154,
+                      "h": 19
+                    },
+                    {
+                      "type": "box",
+                      "w": 101,
+                      "h": 18,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 12, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 12, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 19
+                    }
+                  ]
+                },
+                {
+                  "type": "box",
+                  "w": 151,
+                  "h": 36,
+                  "children": [
+                    {
+                      "type": "text",
+                      "bind": "$.brief",
+                      "x": 0,
+                      "y": 0,
+                      "font_size": 13,
+                      "color": "#FFFFFF",
+                      "font": "semibold",
+                      "tabular": true,
+                      "paper": {"color": "#FFFFFF"},
+                      "align": "center",
+                      "anchor": "top",
+                      "w": 151,
+                      "h": 19
+                    },
+                    {
+                      "type": "box",
+                      "w": 101,
+                      "h": 18,
+                      "children": [
+                        {"type": "text", "bind": "$.calls", "x": 0, "y": 0, "font_size": 12, "color": "#ABB9B9", "font": "regular", "tabular": true, "paper": {"color": "#FFFFFF"}, "unit": " calls"},
+                        {"type": "text", "bind": "$.last", "x": 0, "y": 0, "font_size": 12, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "align": "right", "anchor": "top-right"}
+                      ],
+                      "anchor": "top",
+                      "y": 19
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "anchor": "center"
+    }
+  ]
+}

@@ -50,6 +50,7 @@ Files in ctx["data_dir"]:
 from __future__ import annotations
 
 import base64
+import functools
 import contextlib
 import contextvars
 import hashlib
@@ -2408,6 +2409,73 @@ def _generated(
         job["ref"] = "sticker"
     started = _start_painting(job, data_dir, fal_key)
     return None, started, NOTE_PAINTING.format(name=f"the {row['name']}")
+
+
+@functools.lru_cache(maxsize=1)
+def _native_birds() -> dict[str, str]:
+    """Shipped paintings, keyed by species. A slim install can omit the sheet."""
+    import importlib.util
+    import io
+
+    tool = HERE / "tools/native_samples.py"
+    if not tool.is_file() or not (HERE / "screenshots/lg.png").is_file():
+        return {}
+    spec = importlib.util.spec_from_file_location("bb_native_samples", tool)
+    if not spec or not spec.loader:
+        return {}
+    samples = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(samples)
+    pictures = {}
+    for name, bird in samples.birds():
+        buf = io.BytesIO()
+        bird.save(buf, "PNG")
+        pictures[name] = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    return {sci: pictures[key] for sci, key in samples.NAMES.items()}
+
+
+def _native_order(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Respect recency, moving a later bird up only for an undersized lead.
+    The single-bird card always keeps the most recent detection."""
+    from PIL import Image, ImageStat
+
+    from app.native_matte import cutout
+
+    sizes = []
+    for index, row in enumerate(rows):
+        # Mark the newest before promoting a larger painting. Display times
+        # can tie to the minute. Keep the full name as the animation key.
+        name = row["name"].strip()
+        first, _, last = name.rpartition(" ")
+        short = f"{first[0]}. {last}" if first else name
+        row["last_heard"] = index == 0
+        row["caption"] = short if len(name) > 24 else name
+        row["brief"] = short if len(name) > 17 else name
+        row["compact"] = short if len(name) > 16 else name
+        # The picture follows the species across layouts. The long solo
+        # caption fades away independently when the short one takes over.
+        row["caption_id"] = ("solo:" if len(rows) == 1 else "group:") + name
+        pic = row.get("pic")
+        if not pic:
+            sizes.append(0.0)
+            continue
+        src = pic["src"]
+        with Image.open(io.BytesIO(base64.b64decode(src.partition(",")[2]))) as image:
+            bird = cutout(image)
+        area = ImageStat.Stat(bird.getchannel("A")).sum[0] / 255
+        if not area:
+            row["pic"] = None
+        elif not src.startswith("data:image/png;"):
+            buf = io.BytesIO()
+            bird.save(buf, "PNG")
+            pic["src"] = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+        sizes.append(area)
+    # A large page needs about 300 x 300 pixels with a third painted.
+    # Prefer the newest adequate picture over a larger, older one.
+    target = min(30000, max(sizes, default=0) * 0.8)
+    lead = next((i for i, area in enumerate(sizes) if area >= target), 0)
+    if not lead:
+        return rows
+    return [rows[lead], *rows[:lead], *rows[lead + 1 :]]
 
 
 def _attach_pictures(
@@ -4822,6 +4890,7 @@ def _fetch(
     notices: list[str] = []
     cluster = None
     atlas = None
+    native: dict[str, Any] = {}
     if layout in ("latest", "plate", "bleed", "list") and latest:
         notices = _attach_pictures(
             [latest],
@@ -4859,6 +4928,26 @@ def _fetch(
             art_style,
             allow_new=False,
         )
+    elif layout == "gallery" and options.get("native_plates") is True:
+        # Use only drawings. A scene on a dark ground cannot hide the edges
+        # of a photograph. Never start a painting job to fill a gap.
+        plates = _native_birds()
+        for row in shown:
+            key = _pkey(_slug(row["sci"] or row["name"]), art_style)
+            saved = _painting(key, SIZE["latest"], data_dir, levels)
+            shipped = plates.get(row["sci"])
+            if saved:
+                row["pic"] = saved
+            elif shipped:
+                row["pic"] = {
+                    "src": shipped,
+                    "kind": "plate",
+                    "credit": "Backyard Birds demo painting",
+                }
+            else:
+                row["pic"] = _plate(row["sci"], _pack(), SIZE["latest"], data_dir, levels)
+        native["native_latest"] = shown[:1]
+        shown = _native_order(shown)
     elif layout in ("gallery", "chorus"):
         notices = _attach_pictures(
             shown,
@@ -5016,6 +5105,7 @@ def _fetch(
         "show_sci": options.get("show_sci", True) is not False,
         "show_conf": options.get("show_conf") is True,
         "species": shown,
+        **native,
         "latest": latest,
         "recent": raw.get("recent", [])[:12],
         "new_today": [s["name"] for s in species if s.get("new")],

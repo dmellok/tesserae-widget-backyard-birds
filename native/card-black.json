@@ -1,0 +1,94 @@
+{
+  "type": "box",
+  "fill": "#000000",
+  "radius": 0,
+  "children": [
+    {
+      "type": "box",
+      "w": 358,
+      "h": 208,
+      "children": [
+        {
+          "type": "each",
+          "w": 358,
+          "h": 208,
+          "bind": "latest",
+          "max": 1,
+          "place": {"x": [179], "y": [104], "by": "$.key", "ease": 800, "fade": 800},
+          "item": {
+            "type": "box",
+            "w": 358,
+            "h": 208,
+            "children": [
+              {"type": "image", "x": 0, "y": 0, "w": 172, "h": 208, "bind": "recentDark", "frame": false, "when": "$.art"},
+              {"type": "text", "text": "LAST HEARD", "x": 185, "y": 30, "font_size": 12, "color": "#ABB9B9", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}, "letter_space": 2},
+              {"type": "text", "bind": "$.name", "x": 185, "y": 59, "font_size": 22, "color": "#FFFFFF", "font": "display", "tabular": true, "paper": {"color": "#FFFFFF"}, "w": 173, "h": 84},
+              {"type": "text", "bind": "$.last", "x": 185, "y": 151, "font_size": 16, "color": "#FFFFFF", "font": "semibold", "tabular": true, "paper": {"color": "#FFFFFF"}},
+              {
+                "type": "text",
+                "bind": "$.calls",
+                "x": 0,
+                "y": 151,
+                "font_size": 16,
+                "color": "#FFFFFF",
+                "font": "semibold",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "right",
+                "anchor": "top-right",
+                "unit": " calls"
+              },
+              {
+                "type": "box",
+                "w": 141,
+                "h": 141,
+                "children": [
+                  {"type": "polygon", "x": 0, "y": 0, "w": 141, "h": 141, "points": [[0, 41], [18, 34], [24, 25], [34, 21], [45, 23], [55, 30], [62, 41], [80, 49], [102, 69], [111, 82], [141, 102], [138, 106], [118, 99], [133, 109], [127, 110], [90, 92], [76, 97], [55, 99], [38, 92], [28, 80], [23, 62], [20, 45]], "fill": "#939C9C", "paper": {"fill": "#000000"}},
+                  {"type": "box", "w": 6, "h": 6, "children": [], "x": 31, "y": 32, "radius": "full", "fill": "#000000", "paper": {"fill": "#FFFFFF"}}
+                ],
+                "x": 15,
+                "y": 33,
+                "unless": "$.art"
+              }
+            ]
+          },
+          "empty": {
+            "type": "box",
+            "w": 358,
+            "h": 89,
+            "children": [
+              {
+                "type": "text",
+                "text": "Listening for birds",
+                "x": 0,
+                "y": 2,
+                "font_size": 27,
+                "color": "#FFFFFF",
+                "font": "display",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "center",
+                "anchor": "top"
+              },
+              {
+                "type": "text",
+                "text": "No calls recorded today",
+                "x": 0,
+                "y": 54,
+                "font_size": 17,
+                "color": "#ABB9B9",
+                "font": "regular",
+                "tabular": true,
+                "paper": {"color": "#FFFFFF"},
+                "align": "center",
+                "anchor": "top"
+              }
+            ],
+            "anchor": "center"
+          }
+        }
+      ],
+      "anchor": "center"
+    }
+  ]
+}

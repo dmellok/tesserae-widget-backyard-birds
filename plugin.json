@@ -1699,5 +1699,326 @@
         "label": "Birds"
       }
     ]
+  },
+  "native": {
+    "every": 300,
+    "ask": [
+      "url"
+    ],
+    "options": {
+      "native_plates": true,
+      "layout": "gallery",
+      "hero": "latest",
+      "pictures": "plate_photo",
+      "sort": "recent",
+      "pick": "order",
+      "window": "today",
+      "count": "8"
+    },
+    "fields": {
+      "song": {
+        "field": "species",
+        "convert": {
+          "limit": 8
+        },
+        "rows": {
+          "heard": {
+            "field": "last_heard"
+          },
+          "label": {
+            "field": "caption_id",
+            "convert": {
+              "truncate": 52
+            }
+          },
+          "brief": "brief",
+          "caption": "caption",
+          "compact": "compact",
+          "key": {
+            "field": "name",
+            "convert": {
+              "truncate": 44
+            }
+          },
+          "sci": {
+            "field": "sci",
+            "convert": {
+              "truncate": 32
+            }
+          },
+          "last": "last",
+          "calls": {
+            "field": "count"
+          },
+          "art": {
+            "field": "pic.kind",
+            "convert": {
+              "map": {
+                "painting": true,
+                "plate": true,
+                "generated": true
+              },
+              "else": false
+            }
+          }
+        },
+        "bytes": 2700
+      },
+      "latest": {
+        "field": "native_latest",
+        "convert": {
+          "limit": 1
+        },
+        "rows": {
+          "key": {
+            "field": "name",
+            "convert": {
+              "truncate": 44
+            }
+          },
+          "name": "name",
+          "calls": {
+            "field": "count"
+          },
+          "last": "last",
+          "art": {
+            "field": "pic.kind",
+            "convert": {
+              "map": {
+                "painting": true,
+                "plate": true,
+                "generated": true
+              },
+              "else": false
+            }
+          }
+        },
+        "bytes": 320
+      },
+      "recent": {
+        "field": "native_latest[0].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "recentDark": {
+        "field": "native_latest[0].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "total": {
+        "field": "detections_today",
+        "bytes": 16
+      },
+      "kinds": {
+        "field": "species_today",
+        "bytes": 16
+      },
+      "date": {
+        "field": "date",
+        "bytes": 56
+      },
+      "demo": {
+        "field": "demo",
+        "bytes": 8
+      },
+      "plate0": {
+        "field": "species[0].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate1": {
+        "field": "species[1].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate2": {
+        "field": "species[2].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate3": {
+        "field": "species[3].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate4": {
+        "field": "species[4].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate5": {
+        "field": "species[5].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate6": {
+        "field": "species[6].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "plate7": {
+        "field": "species[7].pic.src",
+        "picture": true,
+        "over": "parchment"
+      },
+      "night0": {
+        "field": "species[0].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night1": {
+        "field": "species[1].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night2": {
+        "field": "species[2].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night3": {
+        "field": "species[3].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night4": {
+        "field": "species[4].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night5": {
+        "field": "species[5].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night6": {
+        "field": "species[6].pic.src",
+        "picture": true,
+        "over": "black"
+      },
+      "night7": {
+        "field": "species[7].pic.src",
+        "picture": true,
+        "over": "black"
+      }
+    },
+    "faces": [
+      {
+        "kind": "card",
+        "variant": "Cream",
+        "file": "native/card.json",
+        "min": [
+          358,
+          208
+        ],
+        "glass": [
+          "lcd",
+          "ink4",
+          "ink6",
+          "ink2"
+        ]
+      },
+      {
+        "kind": "page",
+        "variant": "Cream",
+        "file": "native/square.json",
+        "min": [
+          456,
+          444
+        ],
+        "glass": [
+          "lcd",
+          "ink4",
+          "ink6",
+          "ink2"
+        ]
+      },
+      {
+        "kind": "page",
+        "variant": "Cream",
+        "file": "native/page.json",
+        "min": [
+          758,
+          444
+        ],
+        "glass": [
+          "lcd",
+          "ink4",
+          "ink6",
+          "ink2"
+        ]
+      },
+      {
+        "kind": "page",
+        "variant": "Cream",
+        "file": "native/large.json",
+        "min": [
+          754,
+          444
+        ],
+        "glass": [
+          "lcd",
+          "ink4",
+          "ink6",
+          "ink2"
+        ],
+        "pixels": [
+          1152,
+          720
+        ]
+      },
+      {
+        "kind": "card",
+        "variant": "Black",
+        "file": "native/card-black.json",
+        "min": [
+          358,
+          208
+        ],
+        "glass": [
+          "lcd"
+        ]
+      },
+      {
+        "kind": "page",
+        "variant": "Black",
+        "file": "native/square-black.json",
+        "min": [
+          456,
+          444
+        ],
+        "glass": [
+          "lcd"
+        ]
+      },
+      {
+        "kind": "page",
+        "variant": "Black",
+        "file": "native/page-black.json",
+        "min": [
+          758,
+          444
+        ],
+        "glass": [
+          "lcd"
+        ]
+      },
+      {
+        "kind": "page",
+        "variant": "Black",
+        "file": "native/large-black.json",
+        "min": [
+          754,
+          444
+        ],
+        "glass": [
+          "lcd"
+        ],
+        "pixels": [
+          1152,
+          720
+        ]
+      }
+    ]
   }
 }
