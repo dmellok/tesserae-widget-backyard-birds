@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-30
+
 - **Native screens**: a card and pages a control panel draws on the screen itself, under Add → Native widgets. Each bird heard today stands freely on the page as a cut-out painting, with the latest marked LAST HEARD; on a lit screen a new bird fades in. Cream is the default look and black the second. Six-ink paper prints neutral feathers in black and white and keeps colour where the bird has it. Needs Tesserae 0.585.0 or later and a screen whose firmware has the matching renderer; not yet seen on a glass.
 
 ## [0.21.0] - 2026-12-20
