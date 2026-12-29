@@ -2169,3 +2169,80 @@ def test_a_bird_without_a_confidence_never_raises(tmp_path, layout):
         page = _rendered(r)
         assert 'class="cf"' not in page
         assert "NaN%" not in page and "% sure" not in page
+
+
+def test_native_plates_are_cut_out(offline, tmp_path):
+    pytest.importorskip("app.native_matte")
+    opts = json.loads((ROOT / "plugin.json").read_text())["native"]["options"]
+    with _at(8), patch.object(server, "_photo", side_effect=AssertionError):
+        data = server.fetch({**MELBOURNE, **opts}, {}, ctx={"data_dir": str(tmp_path)})
+    assert data["native_latest"][0]["name"] == data["latest"]["name"]
+    assert len(data["species"]) == 8
+    assert data["species"][0]["name"] == "Sulphur-crested Cockatoo"
+    assert data["species"][1]["name"] == "Australian Magpie"
+    for row in data["species"]:
+        src = row["pic"]["src"]
+        assert src.startswith("data:image/png;base64,")
+        with Image.open(io.BytesIO(base64.b64decode(src.partition(",")[2]))) as bird:
+            assert bird.getchannel("A").getextrema() == (0, 255)
+
+
+def test_native_morning_marks_recency_before_promotion(offline, tmp_path):
+    pytest.importorskip("app.native_matte")
+    opts = json.loads((ROOT / "plugin.json").read_text())["native"]["options"]
+    # A miss must really be a miss. The general HTTP fixture supplies an
+    # orange oval for every image, including a missing classic plate.
+    with _at(8), patch.object(server, "_plate", return_value=None):
+        data = server.fetch({**MELBOURNE, **opts}, {}, ctx={"data_dir": str(tmp_path)})
+    lead, latest, *others = data["species"]
+    assert lead["name"] == "Sulphur-crested Cockatoo"
+    assert latest["last"] == lead["last"]
+    assert latest["caption"] == "Australian Magpie"
+    assert [row["name"] for row in data["species"] if row["last_heard"]] == [latest["name"]]
+    for key in ("caption", "brief", "compact"):
+        assert all("•" not in row[key] for row in data["species"])
+        assert all(row[key].endswith(row["name"].split()[-1]) for row in data["species"])
+    missing = next(row for row in others if row["name"] == "Gray Butcherbird")
+    assert missing["pic"] is None
+    assert missing["compact"].endswith("Butcherbird")
+    solo = server._native_order([dict(latest)])[0]
+    assert solo["name"] == latest["name"] and solo["caption_id"] != latest["caption_id"]
+    spotted = server._native_order([{"name": "Spotted Pardalote"}])[0]
+    assert spotted["compact"] == "S. Pardalote" and spotted["last_heard"]
+
+
+def test_native_plate_clearance_and_latest_label():
+    """Reserve space for both possible latest birds, including after promotion."""
+    faces = json.loads((ROOT / "plugin.json").read_text())["native"]["faces"]
+    assert [face["variant"] for face in faces] == ["Cream"] * 4 + ["Black"] * 4
+    for face in faces:
+        if face["kind"] != "page":
+            continue
+        scene = json.loads((ROOT / face["file"]).read_text())
+        nodes = scene["children"][0]["children"]
+        header, footer = [node["y"] for node in nodes if node.get("h") == 1]
+        art, captions = [node for node in nodes if node["type"] == "each"]
+        for count in range(1, 9):
+            rectangles = []
+            for layer in (art, captions):
+                layout = next(
+                    (entry for entry in layer["layouts"] if count <= entry["max"]),
+                    layer["place"],
+                )
+                slots = layout.get("items", [layer["item"], *layer["following"]])
+                assert len(slots) >= count
+                for index, slot in enumerate(slots[:count]):
+                    left = layout["x"][index] - slot["w"] // 2
+                    top = layout["y"][index] - slot["h"] // 2
+                    right, bottom = left + slot["w"], top + slot["h"]
+                    assert header + 5 < top < bottom < footer - 4
+                    for x1, y1, x2, y2 in rectangles:
+                        assert right <= x1 or x2 <= left or bottom <= y1 or y2 <= top
+                    rectangles.append((left, top, right, bottom))
+                    if layer is captions and index < 2:
+                        children = slot["children"]
+                        mark = next(c for c in children if c.get("text") == "LAST HEARD")
+                        name = next(c for c in children if c.get("bind") in ("$.caption", "$.brief"))
+                        assert mark["y"] + mark["font_size"] <= name["y"]
+                        if count > 1:
+                            assert mark["when"] == "$.heard"
