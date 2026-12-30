@@ -2489,3 +2489,14 @@ def test_native_plate_clearance_and_latest_label():
                         assert mark["y"] + mark["font_size"] <= name["y"]
                         if count > 1:
                             assert mark["when"] == "$.heard"
+
+
+def test_native_settings_keep_the_address_optional_and_the_token_private():
+    manifest = json.loads((ROOT / "plugin.json").read_text())
+    native = manifest["native"]
+    assert native["ask"] == ["url"]
+    settings = native["options"]["_face_settings"]
+    assert settings == {"url": False, "min_confidence": False}
+    public = {o["name"] for o in manifest["cell_options"] if not o.get("secret")}
+    assert set(settings) <= public
+    assert all(f["glass"] == ["lcd"] for f in native["faces"] if f["variant"] == "Black")

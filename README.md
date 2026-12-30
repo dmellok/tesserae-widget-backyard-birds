@@ -15,6 +15,11 @@ on first use and prints on white paper. Black is the second choice on lit screen
 **LAST HEARD** identifies the latest bird even if a larger painting takes the
 central place. The card always shows the most recent bird.
 
+On servers with widget settings, set the BirdNET-Go address and minimum
+confidence when you add the face or select it later. Leave the address blank
+for the demo garden. The look can change without re-entering the address.
+The panel stores these values. Keep credentials out of the address.
+
 ## Connecting BirdNET-Go
 
 Put BirdNET-Go's address in **BirdNET-Go address**, for example `http://birdnet.local:8080`. The widget reads four endpoints from BirdNET-Go's v2 API:
