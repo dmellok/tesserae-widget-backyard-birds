@@ -1706,6 +1706,10 @@
       "url"
     ],
     "options": {
+      "_face_settings": {
+        "url": false,
+        "min_confidence": false
+      },
       "native_plates": true,
       "layout": "gallery",
       "hero": "latest",
